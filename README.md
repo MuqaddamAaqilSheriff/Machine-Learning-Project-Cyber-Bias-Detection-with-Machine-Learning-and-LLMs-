@@ -1,15 +1,21 @@
 # Machine-Learning-Project-Cyber-Bias-Detection-with-Machine-Learning-and-LLMs-
-Can we predict whether a person will download a suspicious file, a sign of cyber cognitive bias?
+**Can we predict whether a person will download a suspicious file, a sign of cyber cognitive bias?**
 
 This project uses data from a cybersecurity download experiment with 86 participants. Each person saw a warning early, mid-way or late. A logistic regression model then estimates their probability of downloading the file.
 
-## Contents
+## 🔑 Key findings
+
+- **Warning timing matters.** People warned early had about **4.7 times the odds** of downloading the file compared with people warned mid-way (p = 0.018).
+- **Mid-way warnings had the lowest download rate:** 16%, compared with 43% for early and 30% for late.
+- **The classifier found half of the downloaders** in the test group, with a ROC-AUC of 0.72. Its accuracy (71%) only matched always predicting "no download".
+
+## 📁 Contents
 
 | File | Description |
 |---|---|
 | `Logistic_Regression_Classifier.ipynb` | Data preparation, exploration, model fitting, evaluation and prediction for a new person |
 
-## Data
+## 📊 Data
 
 The notebook reads a CSV file named `All_Exp_.csv`, with one row per participant. It uses these columns:
 
@@ -24,15 +30,23 @@ The notebook reads a CSV file named `All_Exp_.csv`, with one row per participant
 
 Each participant has a value in only one of the three download columns.
 
-## Method
+## ⚙️ Method
 
-1. Work out each person's warning timing and download result.
-2. Convert the three numeric predictors to z-scores.
-3. Fit a logistic regression on all 86 people to estimate odds ratios.
-4. Refit on 51 people and test on the other 35, using a stratified split.
-5. Compare the classifier with a baseline that always predicts "no download".
+```mermaid
+flowchart LR
+    A["Experiment data<br/>86 people"] --> B["Clean data and<br/>compute z-scores"]
+    B --> C["Fit on all 86<br/>Odds ratios"]
+    B --> D["Stratified split"]
+    D --> E["Train<br/>51 people"]
+    D --> F["Test<br/>35 people"]
+    E --> G["Classifier"]
+    G --> H["Compare with<br/>baseline"]
+    F --> H
+```
 
-## Results
+The baseline always predicts "no download".
+
+## 📈 Results
 
 Overall, 25 of 86 participants (29%) downloaded the file.
 
@@ -69,7 +83,7 @@ Early versus mid warning timing was the only statistically significant effect (p
 
 The classifier matches the baseline on accuracy, but it identifies half of the people who downloaded the file. The baseline identifies none.
 
-## Run the notebook
+## 🚀 Run the notebook
 
 ### Google Colab
 
@@ -84,7 +98,7 @@ jupyter notebook Logistic_Regression_Classifier.ipynb
 
 Put `All_Exp_.csv` in the same folder as the notebook. The filename must match exactly.
 
-## Limitations
+## ⚠️ Limitations
 
 - The sample is small, so the odds ratios have wide confidence intervals.
 - The test results come from one split with 35 people, only 10 of whom downloaded the file. A different split could give noticeably different scores.
