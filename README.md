@@ -1,54 +1,69 @@
-# Machine-Learning-Project-Cyber-Bias-Detection-with-Machine-Learning-and-LLMs-
-**Can we predict whether a person will download a suspicious file, a sign of cyber cognitive bias?**
+# Cyber Bias Detection with Machine Learning
 
-This project uses data from a cybersecurity download experiment with 86 participants. Each person saw a warning early, mid-way or late. A logistic regression model then estimates their probability of downloading the file.
+[Open the notebook in Google Colab](https://colab.research.google.com/github/MuqaddamAaqilSheriff/Machine-Learning-Project-Cyber-Bias-Detection-with-Machine-Learning-and-LLMs-/blob/main/Logistic_Regression_Classifier.ipynb)
 
-## 🔑 Key findings
+**Can we predict whether a person downloads a suspicious file, a sign of cyber cognitive bias?**
 
-- **Warning timing matters.** People warned early had about **4.7 times the odds** of downloading the file compared with people warned mid-way (p = 0.018).
-- **Mid-way warnings had the lowest download rate:** 16%, compared with 43% for early and 30% for late.
-- **The classifier found half of the downloaders** in the test group, with a ROC-AUC of 0.72. Its accuracy (71%) only matched always predicting "no download".
+This project uses a cybersecurity download experiment with 86 participants. Each person saw a warning at one time only: early, mid or late. A logistic regression classifier predicts whether they downloaded the file from four things:
 
-## 📁 Contents
+- when they saw the warning
+- their decision-making style
+- their practical experience
+- how long they took to decide
+
+**Label:** 1 = downloaded the file, 0 = did not.
+
+## Key findings
+
+- People warned early had about 4.7 times the odds of downloading compared with people warned mid-way (p = 0.018).
+- Mid-way warnings had the lowest download rate: 16%, compared with 43% for early and 30% for late.
+- On 35 held-out people, the classifier caught half of the downloaders, with a balanced accuracy of 0.65 against a baseline of 0.50.
+- Its plain accuracy (71%) was the same as always predicting "no download".
+
+## Contents
 
 | File | Description |
 |---|---|
-| `Logistic_Regression_Classifier.ipynb` | Data preparation, exploration, model fitting, evaluation and prediction for a new person |
+| `Logistic_Regression_Classifier.ipynb` | Loads and explores the data, fits and tests the classifier, and predicts a new person |
 
-## 📊 Data
+## Languages and tools
 
-The notebook reads a CSV file named `All_Exp_.csv`, with one row per participant. It uses these columns:
+| Area | Used in this project |
+|---|---|
+| Language | Python |
+| Notebook | Jupyter, Google Colab |
+| Data handling | pandas, NumPy |
+| Modeling | statsmodels (logistic regression), scikit-learn (train/test split and metrics) |
+| Charts | Matplotlib |
+
+## Data
+
+The notebook reads `All_Exp_.csv`, with one row per participant.
 
 | Column | Meaning |
 |---|---|
 | `ci_scf_file_download_early` | Download result for people warned early (1 = downloaded, 0 = did not) |
 | `ci_scf_file_download_mid` | Download result for people warned mid-way |
 | `ci_scf_file_download_late` | Download result for people warned late |
-| `PracticalExpScore` | Practical experience score |
 | `ADMC_SCS_Reverse.Score` | Decision-making style score |
+| `PracticalExpScore` | Practical experience score |
 | `ci_scf_file_download_timer` | Decision time in seconds |
 
-Each participant has a value in only one of the three download columns.
+Only one of the early, mid and late columns is filled in for each person.
 
-## ⚙️ Method
+## Method
 
-```mermaid
-flowchart LR
-    A["Experiment data<br/>86 people"] --> B["Clean data and<br/>compute z-scores"]
-    B --> C["Fit on all 86<br/>Odds ratios"]
-    B --> D["Stratified split"]
-    D --> E["Train<br/>51 people"]
-    D --> F["Test<br/>35 people"]
-    E --> G["Classifier"]
-    G --> H["Compare with<br/>baseline"]
-    F --> H
-```
+1. Work out each person's warning timing and download result.
+2. Convert practical experience, decision-making style and decision time to z-scores.
+3. Explore the data with download rates, entropy and information gain.
+4. Fit a logistic regression on all 86 people and report odds ratios.
+5. Refit on 51 people (60%) and test on the other 35 (40%), using a stratified split.
+6. Predict "download" when the probability is 0.5 or higher.
+7. Compare the classifier with a baseline that always predicts "no download".
 
-The baseline always predicts "no download".
+## Results
 
-## 📈 Results
-
-Overall, 25 of 86 participants (29%) downloaded the file.
+Overall, 25 of 86 participants (29%) downloaded the file. The median decision time was 42.5 seconds.
 
 | Warning timing | Participants | Downloaded | Rate |
 |---|---|---|---|
@@ -66,7 +81,7 @@ Overall, 25 of 86 participants (29%) downloaded the file.
 | Decision-making style (+1 SD) | 1.07 | 0.63 to 1.81 | 0.814 |
 | Decision time (+1 SD) | 0.75 | 0.41 to 1.36 | 0.344 |
 
-Early versus mid warning timing was the only statistically significant effect (p < 0.05). People warned early had about 4.7 times the odds of downloading compared with people warned mid-way.
+Early versus mid warning timing was the only statistically significant effect (p < 0.05).
 
 ### Classifier performance (35 held-out participants)
 
@@ -81,26 +96,23 @@ Early versus mid warning timing was the only statistically significant effect (p
 | ROC-AUC | 0.500 | 0.720 |
 | Cohen's kappa | 0.000 | 0.300 |
 
-The classifier matches the baseline on accuracy, but it identifies half of the people who downloaded the file. The baseline identifies none.
+### Example prediction
 
-## 🚀 Run the notebook
+For a person warned late, with a practical experience score of 0.4, a decision-making style score of 2.3 and a decision time of 100 seconds, the model gives a 10% chance of downloading. The prediction is 0 (will not download).
 
-### Google Colab
+## Run the notebook
 
-Open the notebook in Colab, run the cells in order and choose your CSV file when asked.
+**In Google Colab:** open the notebook, run the cells in order and choose the CSV file when asked.
 
-### On your computer
+**On your computer:** put `All_Exp_.csv` in the same folder as the notebook, then run:
 
 ```bash
 pip install notebook numpy pandas matplotlib scikit-learn statsmodels
 jupyter notebook Logistic_Regression_Classifier.ipynb
 ```
 
-Put `All_Exp_.csv` in the same folder as the notebook. The filename must match exactly.
-
-## ⚠️ Limitations
+## Limitations
 
 - The sample is small, so the odds ratios have wide confidence intervals.
 - The test results come from one split with 35 people, only 10 of whom downloaded the file. A different split could give noticeably different scores.
-- The z-scores use averages from all 86 people, including the test group, so a small amount of test information reaches the training step.
 - The model is a research example and should not be used to make decisions about individuals.
